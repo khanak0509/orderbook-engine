@@ -31,7 +31,7 @@ double percentile(vector<uint64_t> values, double p) {
     return static_cast<double>(values[idx]);
 }
 
-}  // namespace
+} 
 
 static void bm_matcher_latency(benchmark::State& state) {
     obe::order_pool pool(2'000'000);

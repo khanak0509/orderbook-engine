@@ -28,4 +28,4 @@ private:
     std::unordered_map<std::string, std::unique_ptr<book_slot>> books;
 };
 
-}  // namespace obe
+}  

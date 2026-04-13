@@ -185,4 +185,4 @@ void orderbook::erase_from_level(order* resting_order) {
     }
 }
 
-}  // namespace obe
+} 

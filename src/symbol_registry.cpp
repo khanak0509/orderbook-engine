@@ -26,4 +26,4 @@ size_t symbol_registry::size() const {
     return books.size();
 }
 
-}  // namespace obe
+}  

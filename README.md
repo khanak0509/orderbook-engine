@@ -94,9 +94,3 @@ PASS (1000000 sequences, 10326781 orders generated, 66151723 qty matched, 0 qty 
 
 Invariants checked per operation: no crossed book (best_bid < best_ask). Pool fully recovered at end.
 
-## Perf analysis on macOS
-
-Linux `perf stat` is not available on macOS. Use one of:
-
-- Google Benchmark output from `orderbook_bench` for latency distributions.
-- Xcode Instruments (`Time Profiler` and `Counters`) for CPU/cache behavior.
