@@ -8,9 +8,11 @@
 #include <mach/mach_time.h>
 #include <vector>
 
+using namespace std;
+
 namespace {
 
-std::uint64_t now_ns() {
+uint64_t now_ns() {
     static mach_timebase_info_data_t timebase = [] {
         mach_timebase_info_data_t info{};
         mach_timebase_info(&info);
@@ -20,12 +22,12 @@ std::uint64_t now_ns() {
     return ticks * timebase.numer / timebase.denom;
 }
 
-double percentile(std::vector<std::uint64_t> values, double p) {
+double percentile(vector<uint64_t> values, double p) {
     if (values.empty()) {
         return 0.0;
     }
-    std::sort(values.begin(), values.end());
-    const auto idx = static_cast<std::size_t>((values.size() - 1) * p);
+    sort(values.begin(), values.end());
+    const auto idx = static_cast<size_t>((values.size() - 1) * p);
     return static_cast<double>(values[idx]);
 }
 
@@ -35,14 +37,14 @@ static void bm_matcher_latency(benchmark::State& state) {
     obe::order_pool pool(2'000'000);
     obe::orderbook book(pool);
     obe::matcher engine(book);
-    std::vector<std::uint64_t> latencies;
-    latencies.reserve(static_cast<std::size_t>(state.max_iterations));
-    std::uint64_t next_order_id = 10;
+    vector<uint64_t> latencies;
+    latencies.reserve(static_cast<size_t>(state.max_iterations));
+    uint64_t next_order_id = 10;
 
     for (auto _ : state) {
         const bool is_bid = (next_order_id & 1ULL) == 0;
-        const std::int64_t price = 10'000 + static_cast<std::int64_t>(next_order_id & 31ULL);
-        const std::uint32_t qty = 100;
+        const int64_t price = 10'000 + static_cast<int64_t>(next_order_id & 31ULL);
+        const uint32_t qty = 100;
         const auto start = now_ns();
         engine.submit(
             {.type = obe::command_type::add_limit, .order_id = next_order_id, .is_bid = is_bid, .price = price, .qty = qty});

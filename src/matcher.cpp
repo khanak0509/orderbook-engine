@@ -1,15 +1,17 @@
 #include "matcher.h"
 
+using namespace std;
+
 namespace obe {
 
-matcher::matcher(orderbook& book_ref) : book(book_ref), ingress(std::make_unique<ring_buffer<queue_capacity>>()) {}
+matcher::matcher(orderbook& book_ref) : book(book_ref), ingress(make_unique<ring_buffer<queue_capacity>>()) {}
 
 bool matcher::submit(const command& cmd) {
     return ingress->push(cmd);
 }
 
-std::size_t matcher::drain() {
-    std::size_t applied = 0;
+size_t matcher::drain() {
+    size_t applied = 0;
     while (true) {
         auto next = ingress->pop();
         if (!next.has_value()) {

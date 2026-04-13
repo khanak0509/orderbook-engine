@@ -10,12 +10,16 @@ add_library(orderbook_core
     src/orderbook.cpp
     src/pool.cpp
     src/matcher.cpp
+    src/symbol_registry.cpp
 )
 
 target_include_directories(orderbook_core PUBLIC include)
 
 add_executable(orderbook_app src/main.cpp)
 target_link_libraries(orderbook_app PRIVATE orderbook_core)
+
+add_executable(orderbook_fuzz src/fuzz.cpp)
+target_link_libraries(orderbook_fuzz PRIVATE orderbook_core)
 
 find_package(benchmark QUIET)
 if(benchmark_FOUND)

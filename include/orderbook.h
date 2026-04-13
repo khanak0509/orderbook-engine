@@ -10,14 +10,16 @@
 
 namespace obe {
 
-struct fill {
+class fill {
+public:
     std::uint64_t incoming_order_id = 0;
     std::uint64_t resting_order_id = 0;
     std::int64_t fill_price = 0;
     std::uint32_t fill_qty = 0;
 };
 
-struct match_result {
+class match_result {
+public:
     std::uint32_t filled_qty = 0;
     std::uint32_t remaining_qty = 0;
 };
@@ -36,7 +38,8 @@ public:
     std::uint64_t ask_qty() const;
 
 private:
-    struct price_level {
+    class price_level {
+    public:
         std::deque<order*> queue;
         std::uint64_t level_qty = 0;
     };

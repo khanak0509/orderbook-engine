@@ -2,11 +2,13 @@
 
 #include <stdexcept>
 
+using namespace std;
+
 namespace obe {
 
-order_pool::order_pool(std::size_t capacity) : pool_buf(capacity), free_slots(capacity) {
-    for (std::uint32_t slot = 0; slot < capacity; ++slot) {
-        free_slots[slot] = static_cast<std::uint32_t>(capacity - 1 - slot);
+order_pool::order_pool(size_t capacity) : pool_buf(capacity), free_slots(capacity) {
+    for (uint32_t slot = 0; slot < capacity; ++slot) {
+        free_slots[slot] = static_cast<uint32_t>(capacity - 1 - slot);
     }
     pool_head = capacity;
 }
@@ -23,19 +25,19 @@ void order_pool::release(order* slot) {
     if (slot == nullptr) {
         return;
     }
-    const auto idx = static_cast<std::size_t>(slot - pool_buf.data());
+    const auto idx = static_cast<size_t>(slot - pool_buf.data());
     if (idx >= pool_buf.size()) {
-        throw std::out_of_range("order_pool release out of range");
+        throw out_of_range("order_pool release out of range");
     }
     *slot = order{};
-    free_slots[pool_head++] = static_cast<std::uint32_t>(idx);
+    free_slots[pool_head++] = static_cast<uint32_t>(idx);
 }
 
-std::size_t order_pool::capacity() const {
+size_t order_pool::capacity() const {
     return pool_buf.size();
 }
 
-std::size_t order_pool::in_use() const {
+size_t order_pool::in_use() const {
     return pool_buf.size() - pool_head;
 }
 

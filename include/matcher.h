@@ -17,7 +17,8 @@ enum class command_type : std::uint8_t {
     cancel
 };
 
-struct command {
+class command {
+public:
     command_type type = command_type::add_limit;
     std::uint64_t order_id = 0;
     bool is_bid = true;

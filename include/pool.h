@@ -5,7 +5,8 @@
 
 namespace obe {
 
-struct order {
+class order {
+public:
     std::uint64_t order_id = 0;
     bool is_bid = true;
     std::int64_t price = 0;

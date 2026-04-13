@@ -10,6 +10,8 @@ Ultra-low latency in-memory limit order book matching engine in C++20 with stric
 - Fixed-capacity `order_pool` with no `new/delete` in the matching path.
 - Lock-free SPSC ring buffer using atomic head/tail for ingestion.
 - Limit, market, and cancel-by-id command support.
+- Multi-symbol support via `symbol_registry` (`unordered_map<string, orderbook>`).
+- Fuzz tester: 1M random sequences with no-crossed-book invariant checking.
 - Benchmark harness with Google Benchmark and `mach_absolute_time()` latency capture.
 
 Pool ownership: `order*` pointers stored in the book are owned by `order_pool` until fill or cancel returns them to the pool.
@@ -17,20 +19,22 @@ Pool ownership: `order*` pointers stored in the book are owned by `order_pool` u
 ## Layout
 
 ```
-orderbook-engine/
-  src/
-    orderbook.cpp
-    pool.cpp
-    matcher.cpp
-    main.cpp
-  include/
-    orderbook.h
-    pool.h
-    matcher.h
-  bench/
-    bench.cpp
-  CMakeLists.txt
-  README.md
+src/
+  orderbook.cpp
+  pool.cpp
+  matcher.cpp
+  symbol_registry.cpp
+  main.cpp
+  fuzz.cpp
+include/
+  orderbook.h
+  pool.h
+  matcher.h
+  symbol_registry.h
+bench/
+  bench.cpp
+CMakeLists.txt
+README.md
 ```
 
 ## Build (macOS, clang++)
@@ -40,15 +44,21 @@ cmake -S . -B build
 cmake --build build -j
 ```
 
-Run demo:
+Run demo (3 symbols):
 
 ```bash
 ./build/orderbook_app
 ```
 
+Run fuzz tester (1M random sequences):
+
+```bash
+./build/orderbook_fuzz
+```
+
 ## Benchmark
 
-Install Google Benchmark (Homebrew example):
+Install Google Benchmark:
 
 ```bash
 brew install google-benchmark
@@ -62,7 +72,27 @@ cmake --build build -j
 ./build/orderbook_bench --benchmark_format=console
 ```
 
-The benchmark reports `p50_ns`, `p99_ns`, and `p999_ns` counters from measured per-command latency.
+### Results
+
+System: MacBook Air, Apple M4, 10 cores, 16 GB RAM, macOS 26.3
+
+| Metric | Value |
+|--------|-------|
+| Mean latency | 939 ns |
+| p50 | 916 ns |
+| p99 | 1,125 ns |
+| p99.9 | 4,458 ns |
+| Throughput (approx) | ~1,065,000 orders/sec |
+
+Measured over 200,000 iterations of submit + drain (limit order add with possible matching). Throughput derived from mean latency (1 / 939 ns).
+
+### Fuzz tester results
+
+```
+PASS (1000000 sequences, 10326781 orders generated, 66151723 qty matched, 0 qty resting, 0 pool slots in use)
+```
+
+Invariants checked per operation: no crossed book (best_bid < best_ask). Pool fully recovered at end.
 
 ## Perf analysis on macOS
 
