@@ -4,40 +4,40 @@ Ultra-low latency in-memory limit order book matching engine in C++20 with stric
 
 ## Features
 
-- Price-time matching with `std::map<price, price_level>` per side.
-- FIFO within each level via `std::deque<order*>`.
-- O(1) lookup for cancel using `std::unordered_map<order_id, order*>`.
-- Fixed-capacity `order_pool` with no `new/delete` in the matching path.
-- Lock-free SPSC ring buffer using atomic head/tail for ingestion.
-- Limit, market, and cancel-by-id command support.
-- Multi-symbol support via `symbol_registry` (`unordered_map<string, orderbook>`).
-- Fuzz tester: 1M random sequences with no-crossed-book invariant checking.
-- Benchmark harness with Google Benchmark and `mach_absolute_time()` latency capture.
+- Price-time matching with `std::map<price, price_level>` per side
+- FIFO within each level via `std::deque<order*>`
+- O(1) cancel lookup using `std::unordered_map<order_id, order*>`
+- Fixed-capacity `order_pool` — zero heap allocations in the matching path
+- Lock-free SPSC ring buffer (atomic head/tail) for order ingestion
+- Limit order, market order, and cancel-by-id support
+- Multi-symbol support via `symbol_registry`
+- Fuzz tester: 1M random sequences with no-crossed-book invariant checking
+- Benchmark harness with per-operation latency percentiles (p50/p99/p999)
 
-Pool ownership: `order*` pointers stored in the book are owned by `order_pool` until fill or cancel returns them to the pool.
+Pool ownership: `order*` pointers in the book are owned by `order_pool` until fill or cancel returns them.
 
 ## Layout
 
 ```
 src/
-  orderbook.cpp
-  pool.cpp
-  matcher.cpp
-  symbol_registry.cpp
-  main.cpp
-  fuzz.cpp
+  orderbook.cpp        matching engine core
+  pool.cpp             fixed-size order pool
+  matcher.cpp          command dispatcher + ring buffer drain
+  symbol_registry.cpp  multi-symbol book management
+  main.cpp             demo (3 symbols)
+  fuzz.cpp             randomized correctness tester
 include/
   orderbook.h
   pool.h
   matcher.h
   symbol_registry.h
 bench/
-  bench.cpp
-CMakeLists.txt
-README.md
+  bench.cpp            latency benchmark
 ```
 
-## Build (macOS, clang++)
+## Build
+
+Requires C++20 and CMake 3.20+. Tested on macOS (Apple Silicon) with clang++. Should work on Linux with minor changes to the benchmark timer (replace `mach_absolute_time()` with `clock_gettime`).
 
 ```bash
 cmake -S . -B build
@@ -58,13 +58,13 @@ Run fuzz tester (1M random sequences):
 
 ## Benchmark
 
-Install Google Benchmark:
+Requires [Google Benchmark](https://github.com/google/benchmark). On macOS:
 
 ```bash
 brew install google-benchmark
 ```
 
-Reconfigure and run:
+Then rebuild and run:
 
 ```bash
 cmake -S . -B build
@@ -74,7 +74,7 @@ cmake --build build -j
 
 ### Results
 
-System: MacBook Air, Apple M4, 10 cores, 16 GB RAM, macOS 26.3
+Tested on: MacBook Air, Apple M4, 10 cores, 16 GB RAM, macOS 26.3
 
 | Metric | Value |
 |--------|-------|
@@ -82,15 +82,14 @@ System: MacBook Air, Apple M4, 10 cores, 16 GB RAM, macOS 26.3
 | p50 | 916 ns |
 | p99 | 1,125 ns |
 | p99.9 | 4,458 ns |
-| Throughput (approx) | ~1,065,000 orders/sec |
+| Throughput | ~1.06M orders/sec |
 
-Measured over 200,000 iterations of submit + drain (limit order add with possible matching). Throughput derived from mean latency (1 / 939 ns).
+200,000 iterations of submit + drain (limit order add with possible matching). Throughput derived from 1 / mean latency.
 
-### Fuzz tester results
+### Fuzz tester
 
 ```
 PASS (1000000 sequences, 10326781 orders generated, 66151723 qty matched, 0 qty resting, 0 pool slots in use)
 ```
 
-Invariants checked per operation: no crossed book (best_bid < best_ask). Pool fully recovered at end.
-
+Checks after every operation: book is never crossed (best_bid < best_ask). Pool fully recovers at end.
